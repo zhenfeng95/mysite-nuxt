@@ -282,18 +282,168 @@ export const spaceshipXyzDomainGuide = {
             src: '/images/tutorials/spaceship-finish-pay.png',
             alt: 'Spaceship：确认订单信息并点击立即支付',
         },
+        {
+            type: 'p' as const,
+            parts: ['完成支付后，页面会显示支付成功的提示。'],
+        },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/spaceship-pay-success.png',
+            alt: 'Spaceship：支付成功',
+        },
         { type: 'h2' as const, text: '五、买完建议接到 Cloudflare' },
         {
             type: 'p' as const,
             parts: ['解析、CDN、证书和后续全家桶，放在 Cloudflare 通常更省心。步骤与站内其他教程相同：'],
         },
+        { type: 'h3', text: '改 DNS 到 Cloudflare（推荐）' },
+
         {
-            type: 'ol' as const,
-            items: [
-                '在 Cloudflare 添加站点，选择免费计划，复制分配的两条 Nameserver。',
-                '回到 Spaceship 域名管理，把 Nameserver 改成 Cloudflare 提供的地址并保存。',
-                '回到 Cloudflare 点「我已更新名称服务器」，等待生效（快则数分钟，慢则数小时到 48 小时）。',
-                '生效后再在 Cloudflare 配 A / CNAME、HTTPS，或接 Pages / Workers 等。',
+            type: 'p' as const,
+            parts: ['在 Cloudflare 添加站点（Free 计划通常够用）：进入「域名 → 概览」，点击 「添加域名」。'],
+        },
+        { type: 'img', src: '/images/tutorials/google-workspace-cloudflare-add-domain.png', alt: 'Cloudflare：域名概览页点击「添加域名」' },
+        {
+            type: 'p',
+            parts: ['在「添加站点」页选择 「连接域名」（把已有域名接到 Cloudflare；不要选「转移域名」或「购买域名」，除非你另有需要）。'],
+        },
+        {
+            type: 'img',
+            src: '/images/tutorials/google-workspace-cloudflare-connect-domain.png',
+            alt: 'Cloudflare：添加站点页点击「连接域名」',
+        },
+        {
+            type: 'p',
+            parts: ['在「连接您的域名」页输入刚才购买的域名，继续下一步。'],
+        },
+        { type: 'img', src: '/images/tutorials/google-workspace-cloudflare-enter-domain.png', alt: 'Cloudflare：输入刚购买的域名' },
+        {
+            type: 'p',
+            parts: ['计划选择 「免费」（US$0）即可，点击 「选择计划」。'],
+        },
+        { type: 'img', src: '/images/tutorials/google-workspace-cloudflare-free-plan.png', alt: 'Cloudflare：选择免费计划' },
+        {
+            type: 'p',
+            parts: [
+                'Cloudflare 会自动扫描并导入现有 DNS 记录。导入后，部分 A / CNAME 可能默认开着橙色 「已代理」；若暂不需要 Cloudflare 代理建站，建议先改成灰色 「仅 DNS」（关闭代理）。',
+            ],
+        },
+        {
+            type: 'p',
+            parts: ['核对无后，点击 「继续前往激活」按钮进入下一步。'],
+        },
+        {
+            type: 'img',
+            src: '/images/tutorials/google-workspace-cloudflare-dns-records.png',
+            alt: 'Cloudflare：核对导入的 DNS 记录并关闭代理',
+        },
+        {
+            type: 'p',
+            parts: ['若弹出「未受完全保护」提示（因记录为「仅 DNS」），点击 「以后执行此操作」 即可，不必现在改回代理。'],
+        },
+        {
+            type: 'img',
+            src: '/images/tutorials/google-workspace-cloudflare-do-later.png',
+            alt: 'Cloudflare：提示未完全保护时点击「以后执行此操作」',
+        },
+        {
+            type: 'p',
+            parts: ['接着 Cloudflare 会分配给你两个名称服务器（Nameserver）地址（每人/每域可能不同，以页面显示为准），复制下来备用。'],
+        },
+        { type: 'img', src: '/images/tutorials/google-workspace-cloudflare-nameservers.png', alt: 'Cloudflare：复制分配的两个 Nameserver' },
+
+        {
+            type: 'p',
+            parts: ['回到 Spaceship「域名管理器」，点击刚才注册的域名，在右侧面板选择 「名称服务器和 DNS」，进入 NS 修改页。'],
+        },
+        {
+            type: 'img',
+            src: '/images/tutorials/spaceship-ns-setting-entry.png',
+            alt: 'Spaceship：域名管理器中点击域名后进入「名称服务器和 DNS」',
+        },
+        {
+            type: 'p',
+            parts: ['在「名称服务器和 DNS」页，当前默认是 Spaceship 的 NS，点击右侧 「更改」 按钮。'],
+        },
+        {
+            type: 'img',
+            src: '/images/tutorials/spaceship-ns-change-button.png',
+            alt: 'Spaceship：名称服务器页点击「更改」按钮替换 NS',
+        },
+        {
+            type: 'p',
+            parts: [
+                '在弹出的「更新名称服务器？」窗口里，选右侧 「自定义名称服务器」，在下方两条输入框分别填入 Cloudflare 分配的两条 NS 地址，然后点 「保存名称服务器设置」。',
+            ],
+        },
+        {
+            type: 'img',
+            src: '/images/tutorials/spaceship-ns-custom-dialog.png',
+            alt: 'Spaceship：弹出「更新名称服务器？」窗口，选择自定义并填入 Cloudflare 的 NS 地址',
+        },
+        {
+            type: 'p',
+            parts: [
+                '保存后回到 Cloudflare，向下滚动页面，点击 「我已更新名称服务器」，让 Cloudflare 开始核验你在 Spaceship 侧的 NS 更改。',
+            ],
+        },
+        { type: 'img', src: '/images/tutorials/google-workspace-cloudflare-updated-ns.png', alt: 'Cloudflare：点击「我已更新名称服务器」' },
+        {
+            type: 'p',
+            parts: [
+                '等待生效后，在 Cloudflare 配置 A / CNAME、HTTPS 等。核验通过后，概述页会出现类似 「您的域现在受 Cloudflare 保护」 的提示，即可继续配置解析与证书。',
+            ],
+        },
+        { type: 'img', src: '/images/tutorials/google-workspace-cloudflare-protected.png', alt: 'Cloudflare：域名已生效并受保护' },
+        {
+            type: 'p',
+            parts: ['在 Cloudflare 重新启用 DNSSEC：进入 DNS → 设置，点击 「启用 DNSSEC」。'],
+        },
+        { type: 'img', src: '/images/tutorials/google-workspace-cloudflare-enable-dnssec.png', alt: 'Cloudflare：DNS 设置中启用 DNSSEC' },
+        {
+            type: 'p',
+            parts: ['点击启用后，Cloudflare 会生成一套新的 DS 记录参数（摘要、算法、密钥标记等）。'],
+        },
+        { type: 'img', src: '/images/tutorials/google-workspace-cloudflare-ds-records.png', alt: 'Cloudflare：复制新生成的 DS 记录参数' },
+        {
+            type: 'p',
+            parts: ['回到 Spaceship「名称服务器和 DNS」页，向下滚动到"管理 DNS 设置"区域，点击 「高级 DNS」 进入 DNSSEC 配置页。'],
+        },
+        {
+            type: 'img',
+            src: '/images/tutorials/spaceship-advanced-dns-button.png',
+            alt: 'Spaceship：点击高级 DNS 进入 DNSSEC 配置',
+        },
+        {
+            type: 'p',
+            parts: [
+                '回到 Spaceship「高级 DNS」页，点击 「+ 添加 DS 记录」。对照 Cloudflare 给出的参数一一对应：密钥标记 → 密钥标签，算法选 13 ECDSA/SHA-256，摘要类型选 2 SHA-256，摘要字段把 Cloudflare 显示的值完整复制进去。Spaceship 保存后，在 Cloudflare 侧点 「确认」 保存。',
+            ],
+        },
+        {
+            type: 'img',
+            src: '/images/tutorials/spaceship-cloudflare-ds-params.png',
+            alt: 'Cloudflare：生成 DS 记录参数，点击确认',
+        },
+        {
+            type: 'img',
+            src: '/images/tutorials/spaceship-dnssec-ds-filled.png',
+            alt: 'Spaceship：在高级 DNSSEC 中填入 DS 记录并保存',
+        },
+        {
+            type: 'p',
+            parts: [
+                'NS 切过去、DNSSEC 重新上锁后，这枚 .xyz 就彻底在 Cloudflare 的掌控之下了。后续不管是上 Pages 建站、用 Workers 跑边缘函数、还是给邮箱配路由，都在同一后台里搞定；想换 Vercel / GitHub Pages 之类的静态托管也没问题，域名 NS 归 Cloudflare 时走哪家托管都行，不必跟注册商绑定。',
+            ],
+        },
+        {
+            type: 'p',
+            parts: [
+                '想直接用这枚新域名上 Cloudflare Pages ，可对照站内 ',
+                { text: '免费静态托管怎么选', href: '/guides/free-static-hosting-guide' },
+                '，里面有各平台接入自定义域名的完整步骤与国内访问注意事项；Cloudflare 全家桶资源入口也可对照 ',
+                { text: '建站攻略', href: '/digital-infra' },
+                '。',
             ],
         },
         {

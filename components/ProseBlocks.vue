@@ -83,7 +83,7 @@ onBeforeUnmount(() => {
         </template>
       </blockquote>
       <ul v-else-if="block.type === 'ul'" class="list-disc space-y-2 pl-5">
-        <li v-for="(item, itemIndex) in block.items" :key="itemIndex">
+        <li v-for="(item, itemIndex) in block.items" :key="itemIndex" class="[overflow-wrap:anywhere]">
           <template v-if="typeof item === 'string'">{{ item }}</template>
           <template v-else>
             <template v-for="(part, partIndex) in item" :key="partIndex">
@@ -100,7 +100,7 @@ onBeforeUnmount(() => {
         </li>
       </ul>
       <ol v-else-if="block.type === 'ol'" class="list-decimal space-y-2 pl-5" :start="block.start">
-        <li v-for="(item, itemIndex) in block.items" :key="itemIndex">
+        <li v-for="(item, itemIndex) in block.items" :key="itemIndex" class="[overflow-wrap:anywhere]">
           <template v-if="typeof item === 'string'">{{ item }}</template>
           <template v-else>
             <template v-for="(part, partIndex) in item" :key="partIndex">
@@ -143,7 +143,8 @@ onBeforeUnmount(() => {
       />
       <div
         v-else-if="block.type === 'imgs'"
-        class="grid grid-cols-3 gap-2 sm:gap-3"
+        class="grid gap-2 sm:gap-3"
+        :class="block.cols === 2 ? 'grid-cols-2' : 'grid-cols-3'"
       >
         <img
           v-for="item in block.items"

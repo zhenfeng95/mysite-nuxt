@@ -141,6 +141,139 @@ export const freeStaticHostingGuide = {
                 '。',
             ],
         },
+        { type: 'h3' as const, text: '快速部署步骤' },
+        {
+            type: 'p' as const,
+            parts: ['登录 Cloudflare 账户主页，点击 Workers，进入 「Workers & Pages」，点击 「创建应用程序」。'],
+        },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/cloudflare-pages-workers-entry.png',
+            alt: 'Cloudflare：账户主页左侧菜单点击 Workers',
+        },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/cloudflare-pages-create-app.png',
+            alt: 'Cloudflare：Workers 和 Pages 页点击「创建应用程序」',
+        },
+        {
+            type: 'p' as const,
+            parts: ['选择 「Pages」 而非 Workers，点击继续前往 Pages。'],
+        },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/cloudflare-pages-connect-git.png',
+            alt: 'Cloudflare：创建 Pages，选择 Connect to Git 关联仓库',
+        },
+        {
+            type: 'p' as const,
+            parts: [
+                '在「开始使用」页选择 「导入现有 Git 存储库」，点击右侧 「开始使用」 进入 GitHub / GitLab 授权流程（首次需要 OAuth）。',
+            ],
+        },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/cloudflare-pages-get-started-git.png',
+            alt: 'Cloudflare Pages：选择「导入现有 Git 存储库」并点击开始使用',
+        },
+        {
+            type: 'p' as const,
+            parts: [
+                '在「选择存储库」页登录并授权你的 GitHub 或 GitLab 账号后，搜索并选中要部署的仓库（第一次绑定后，后续会自动列出仓库）。',
+            ],
+        },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/cloudflare-pages-select-repo.png',
+            alt: 'Cloudflare Pages：授权 GitHub 后搜索并选中要部署的仓库',
+        },
+        {
+            type: 'p' as const,
+            parts: ['选中仓库后点击 「开始设置」，进入构建配置页。'],
+        },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/cloudflare-pages-start-setup.png',
+            alt: 'Cloudflare Pages：选中仓库后点击「开始设置」',
+        },
+        {
+            type: 'p' as const,
+            parts: ['Cloudflare 会自动填入项目名称（默认跟仓库名一致）和生产分支（一般是 main），核对后点下一步进入构建配置。'],
+        },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/cloudflare-pages-setup-project-name.png',
+            alt: 'Cloudflare Pages：确认项目名称和生产分支',
+        },
+        {
+            type: 'p' as const,
+            parts: [
+                '在构建配置页，Cloudflare 会尝试自动识别框架；若没识别出来或想手动调整：选 「配置构建」，在 「框架预设」 里选对的框架（如 Nuxt、Next.js、Vite），或手动填 「构建命令」（如 `hugo`、`npm run generate`、纯静态可留空）和 「构建输出目录」（常见 `public` 或 `dist`）。',
+            ],
+        },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/cloudflare-pages-build-settings.png',
+            alt: 'Cloudflare Pages：填构建命令和输出目录，然后保存并部署',
+        },
+        {
+            type: 'p' as const,
+            parts: ['保存设置后首次部署，等构建状态变绿（一般几十秒内）。默认得到一个 `项目名.pages.dev` 的预览地址。'],
+        },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/cloudflare-pages-deploy-success.png',
+            alt: 'Cloudflare Pages：构建部署成功，出现预览地址',
+        },
+        {
+            type: 'p' as const,
+            parts: ['向下滑动页面，找到添加自定义域，点击进去。'],
+        },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/cloudflare-pages-add-custom-domain.png',
+            alt: 'Cloudflare Pages：向下滑动到自定义域区域并点击添加',
+        },
+        {
+            type: 'p' as const,
+            parts: [
+                '在 Pages 项目 → 「自定义域」 里绑定你自己的域名（如 `www.example.com`）。Cloudflare 会自动要求该域名 NS 已经指向 Cloudflare；没切 NS 的先回去切。',
+            ],
+        },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/cloudflare-pages-custom-domain-1.png',
+            alt: 'Cloudflare Pages：点击添加自定义域',
+        },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/cloudflare-pages-custom-domain-2.png',
+            alt: 'Cloudflare Pages：输入要绑定的域名',
+        },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/cloudflare-pages-custom-domain-3.png',
+            alt: 'Cloudflare Pages：绑定成功后自动签发 HTTPS 证书',
+        },
+        {
+            type: 'p' as const,
+            parts: [
+                '绑定后几分钟内，Cloudflare 会自动签发 HTTPS 证书并启用橙色代理。之后每次 push 仓库对应分支，Pages 会自动重新构建上线。',
+            ],
+        },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/cloudflare-pages-auto-https.png',
+            alt: 'Cloudflare Pages：自动签发 HTTPS 证书，启用橙色代理',
+        },
+        {
+            type: 'p' as const,
+            parts: [
+                '如果还没有把域名 NS 交给 Cloudflare，或者构建时卡在输出目录识别，可对照站内更详细的 Cloudflare 全家桶与 DNS 教程：',
+                { text: 'Cloudflare 全家桶', href: '/digital-infra/cloudflare-free-stack-guide' },
+                '。',
+            ],
+        },
 
         { type: 'h2' as const, text: '五、国内访问：别迷信牌子，看节点和线路' },
         {
@@ -254,16 +387,16 @@ export const freeStaticHostingGuide = {
         {
             type: 'ul' as const,
             items: [
-        [{ text: 'GitHub Pages 文档', href: 'https://docs.github.com/pages' }],
-        [{ text: 'Vercel', href: 'https://vercel.com' }],
-        [{ text: 'Cloudflare Pages', href: 'https://pages.cloudflare.com' }],
-        ['站内：', { text: '2026 免费建站一条龙', href: '/guides/free-site-pipeline-guide' }],
-        ['站内：', { text: 'Vercel 国内访问优化', href: '/guides/vercel-china-speed-guide' }],
-        ['站内：', { text: '网站运行机制与上线部署', href: '/guides/website-deploy-guide' }],
-        ['站内：', { text: 'Cloudflare 全家桶', href: '/digital-infra/cloudflare-free-stack-guide' }],
-        ['站内：', { text: '建站攻略 · 网站部署', href: '/digital-infra' }],
-      ],
-    },
+                [{ text: 'GitHub Pages 文档', href: 'https://docs.github.com/pages' }],
+                [{ text: 'Vercel', href: 'https://vercel.com' }],
+                [{ text: 'Cloudflare Pages', href: 'https://pages.cloudflare.com' }],
+                ['站内：', { text: '2026 免费建站一条龙', href: '/guides/free-site-pipeline-guide' }],
+                ['站内：', { text: 'Vercel 国内访问优化', href: '/guides/vercel-china-speed-guide' }],
+                ['站内：', { text: '网站运行机制与上线部署', href: '/guides/website-deploy-guide' }],
+                ['站内：', { text: 'Cloudflare 全家桶', href: '/digital-infra/cloudflare-free-stack-guide' }],
+                ['站内：', { text: '建站攻略 · 网站部署', href: '/digital-infra' }],
+            ],
+        },
         {
             type: 'p' as const,
             parts: [

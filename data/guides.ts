@@ -25,7 +25,7 @@ export type Block =
   | { type: 'quote'; parts: TextPart[] }
   | { type: 'code'; lang?: string; text: string }
   | { type: 'img'; src: string; alt: string; fit?: 'intrinsic' }
-  | { type: 'imgs'; items: Array<{ src: string; alt: string }> }
+  | { type: 'imgs'; items: Array<{ src: string; alt: string }>; cols?: 2 | 3 }
   | { type: 'table'; headers: string[]; rows: string[][] }
   | { type: 'note'; text: string }
 
