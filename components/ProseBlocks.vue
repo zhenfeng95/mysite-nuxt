@@ -10,6 +10,32 @@ function isLink(part: TextPart): part is { text: string; href: string } {
   return typeof part !== 'string'
 }
 
+type InlineSeg = { type: 'text' | 'bold' | 'code'; value: string }
+
+// 解析字符串中的 **bold** 和 `code` inline markdown
+function splitInline(text: string): InlineSeg[] {
+  const regex = /(\*\*([^*]+)\*\*|`([^`]+)`)/g
+  const segs: InlineSeg[] = []
+  let lastIndex = 0
+  let match: RegExpExecArray | null
+  while ((match = regex.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      segs.push({ type: 'text', value: text.slice(lastIndex, match.index) })
+    }
+    if (match[2] !== undefined) {
+      segs.push({ type: 'bold', value: match[2] })
+    }
+    else if (match[3] !== undefined) {
+      segs.push({ type: 'code', value: match[3] })
+    }
+    lastIndex = match.index + match[0].length
+  }
+  if (lastIndex < text.length) {
+    segs.push({ type: 'text', value: text.slice(lastIndex) })
+  }
+  return segs.length ? segs : [{ type: 'text', value: text }]
+}
+
 function external(href: string) {
   return href.startsWith('http')
 }
@@ -67,7 +93,13 @@ onBeforeUnmount(() => {
             :target="external(part.href) ? '_blank' : undefined"
             :rel="external(part.href) ? 'noopener noreferrer' : undefined"
           >{{ part.text }}</a>
-          <template v-else>{{ part }}</template>
+          <template v-else>
+            <template v-for="(seg, segIdx) in splitInline(part)" :key="segIdx">
+              <strong v-if="seg.type === 'bold'" class="font-semibold">{{ seg.value }}</strong>
+              <code v-else-if="seg.type === 'code'" class="rounded bg-stone-100 px-1 py-0.5 font-mono text-[0.9em] text-ink">{{ seg.value }}</code>
+              <template v-else>{{ seg.value }}</template>
+            </template>
+          </template>
         </template>
       </p>
       <blockquote v-else-if="block.type === 'quote'" class="border-l-2 border-moss/40 pl-4 text-stone-700">
@@ -79,12 +111,24 @@ onBeforeUnmount(() => {
             :target="external(part.href) ? '_blank' : undefined"
             :rel="external(part.href) ? 'noopener noreferrer' : undefined"
           >{{ part.text }}</a>
-          <template v-else>{{ part }}</template>
+          <template v-else>
+            <template v-for="(seg, segIdx) in splitInline(part)" :key="segIdx">
+              <strong v-if="seg.type === 'bold'" class="font-semibold">{{ seg.value }}</strong>
+              <code v-else-if="seg.type === 'code'" class="rounded bg-stone-100 px-1 py-0.5 font-mono text-[0.9em] text-ink">{{ seg.value }}</code>
+              <template v-else>{{ seg.value }}</template>
+            </template>
+          </template>
         </template>
       </blockquote>
       <ul v-else-if="block.type === 'ul'" class="list-disc space-y-2 pl-5">
         <li v-for="(item, itemIndex) in block.items" :key="itemIndex" class="[overflow-wrap:anywhere]">
-          <template v-if="typeof item === 'string'">{{ item }}</template>
+          <template v-if="typeof item === 'string'">
+            <template v-for="(seg, segIdx) in splitInline(item)" :key="segIdx">
+              <strong v-if="seg.type === 'bold'" class="font-semibold">{{ seg.value }}</strong>
+              <code v-else-if="seg.type === 'code'" class="rounded bg-stone-100 px-1 py-0.5 font-mono text-[0.9em] text-ink">{{ seg.value }}</code>
+              <template v-else>{{ seg.value }}</template>
+            </template>
+          </template>
           <template v-else>
             <template v-for="(part, partIndex) in item" :key="partIndex">
               <a
@@ -94,14 +138,26 @@ onBeforeUnmount(() => {
                 :target="external(part.href) ? '_blank' : undefined"
                 :rel="external(part.href) ? 'noopener noreferrer' : undefined"
               >{{ part.text }}</a>
-              <template v-else>{{ part }}</template>
+              <template v-else>
+                <template v-for="(seg, segIdx) in splitInline(part)" :key="segIdx">
+                  <strong v-if="seg.type === 'bold'" class="font-semibold">{{ seg.value }}</strong>
+                  <code v-else-if="seg.type === 'code'" class="rounded bg-stone-100 px-1 py-0.5 font-mono text-[0.9em] text-ink">{{ seg.value }}</code>
+                  <template v-else>{{ seg.value }}</template>
+                </template>
+              </template>
             </template>
           </template>
         </li>
       </ul>
       <ol v-else-if="block.type === 'ol'" class="list-decimal space-y-2 pl-5" :start="block.start">
         <li v-for="(item, itemIndex) in block.items" :key="itemIndex" class="[overflow-wrap:anywhere]">
-          <template v-if="typeof item === 'string'">{{ item }}</template>
+          <template v-if="typeof item === 'string'">
+            <template v-for="(seg, segIdx) in splitInline(item)" :key="segIdx">
+              <strong v-if="seg.type === 'bold'" class="font-semibold">{{ seg.value }}</strong>
+              <code v-else-if="seg.type === 'code'" class="rounded bg-stone-100 px-1 py-0.5 font-mono text-[0.9em] text-ink">{{ seg.value }}</code>
+              <template v-else>{{ seg.value }}</template>
+            </template>
+          </template>
           <template v-else>
             <template v-for="(part, partIndex) in item" :key="partIndex">
               <a
@@ -111,7 +167,13 @@ onBeforeUnmount(() => {
                 :target="external(part.href) ? '_blank' : undefined"
                 :rel="external(part.href) ? 'noopener noreferrer' : undefined"
               >{{ part.text }}</a>
-              <template v-else>{{ part }}</template>
+              <template v-else>
+                <template v-for="(seg, segIdx) in splitInline(part)" :key="segIdx">
+                  <strong v-if="seg.type === 'bold'" class="font-semibold">{{ seg.value }}</strong>
+                  <code v-else-if="seg.type === 'code'" class="rounded bg-stone-100 px-1 py-0.5 font-mono text-[0.9em] text-ink">{{ seg.value }}</code>
+                  <template v-else>{{ seg.value }}</template>
+                </template>
+              </template>
             </template>
           </template>
         </li>

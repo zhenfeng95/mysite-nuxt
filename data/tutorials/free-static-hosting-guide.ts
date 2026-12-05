@@ -76,6 +76,163 @@ export const freeStaticHostingGuide = {
             type: 'p' as const,
             parts: ['适合：开源项目文档、面向海外或技术圈的博客；不在意国内速度、只想少操心时，GitHub Pages 往往最省事。'],
         },
+        { type: 'h3' as const, text: '快速部署步骤' },
+        {
+            type: 'p' as const,
+            parts: [
+                '进入仓库 「Settings → Pages」，在 「Build and deployment」 里选 Source：Deploy from a branch（纯静态，不跑构建）还是 GitHub Actions（走完整 workflow，可装依赖、跑构建）。下面的步骤和附录示例都以 GitHub Actions 为例。',
+            ],
+        },
+        {
+            type: 'ul' as const,
+            items: [
+                'Deploy from a branch：不跑构建，直接 serve 指定分支根目录（或 `/docs`）的静态文件。纯静态 HTML / 手写网页 / 已本地 build 好产物 commit 上去的仓库选这个。',
+                'GitHub Actions：走完整的 Actions workflow，可以装依赖、跑 `npm run build`、生成静态产物再部署。Vite / Next.js / Nuxt / Hugo / Hexo 等现代框架，或需要自定义构建流程（加测试、lint、多语言构建）时选这个。',
+            ],
+        },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/github-pages-build-deployment.png',
+            alt: 'GitHub Pages：Settings → Pages → Build and deployment 里选 Source',
+        },
+        {
+            type: 'p' as const,
+            parts: ['选好 Source 后：'],
+        },
+        {
+            type: 'ol' as const,
+            items: [
+                '若是 Deploy from a branch：选主分支（通常 main）和目录（`/` 或 `/docs`），保存即可，GitHub 直接 serve 该目录内容。',
+                '若是 GitHub Actions：GitHub 会尝试识别框架并推荐 workflow 模板。你可以不管它推荐哪个，直接按列表里 GitHub Pages Jekyll 模板下面的 「Configure」 点进去。',
+            ],
+        },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/github-pages-jekyll-configure.png',
+            alt: 'GitHub Pages：选 GitHub Actions 后，按 GitHub Pages Jekyll 模板下面的 Configure',
+        },
+        {
+            type: 'ol' as const,
+            start: 3,
+            items: [
+                '点完 Configure 后 GitHub 会自动创建 workflow 文件并打开编辑器，把文件名改成 `deploy.yml`，全部默认的 Jekyll 内容删掉，再把下面附录里那段 Nuxt workflow 代码完整复制进去 commit 即可。',
+            ],
+        },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/github-pages-edit-workflow.png',
+            alt: 'GitHub：Configure 后打开 workflow 编辑器，改文件名为 deploy.yml、替换内容',
+        },
+        {
+            type: 'p' as const,
+            parts: [
+                'commit 之后 GitHub Actions 开始跑 workflow，回到仓库 「Actions」 标签页能看到部署进度。构建成功变绿后，进入仓库 「Settings → Pages」。',
+            ],
+        },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/github-pages-deploy-success.png',
+            alt: 'GitHub Actions：workflow 运行成功，Pages 部署完成',
+        },
+        {
+            type: 'ol' as const,
+            start: 4,
+            items: ['成功后默认得到一个 `用户名.github.io/仓库名` 的预览地址。'],
+        },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/github-pages-preview-url.png',
+            alt: 'GitHub Pages：部署成功后在 Settings → Pages 看到预览地址',
+        },
+        {
+            type: 'ol' as const,
+            start: 5,
+            items: [
+                '要绑自定义域名，先在在 DNS 平台加一条 CNAME（@ 指向 `用户名.github.io`）或 A 记录（根域指向 GitHub Pages IP），然后在 Pages 设置页的 Custom domain 里填你的域名；',
+            ],
+        },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/github-pages-custom-domain.png',
+            alt: 'GitHub Pages：Custom domain 输入框里填自己的域名',
+        },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/github-pages-enforce-https.png',
+            alt: 'GitHub Pages：绑定成功后勾选 Enforce HTTPS',
+        },
+        {
+            type: 'ol' as const,
+            start: 6,
+            items: ['绑定后等 HTTPS 证书生效，勾选 Enforce HTTPS 即可。之后每次 push 仓库，Pages 会自动重新构建上线。'],
+        },
+        {
+            type: 'h4' as const,
+            text: '附录：Nuxt 静态站部署到 GitHub Pages 的 workflow 示例',
+        },
+        {
+            type: 'p' as const,
+            parts: [
+                '点完 「Configure」 后，GitHub 会自动创建 `.github/workflows/pages.yml` 并打开编辑器。把下面那段 Nuxt workflow 代码完整复制进去（覆盖掉默认的 Jekyll 内容），再把文件名从 `pages.yml` 改成 `deploy.yml`，然后点 「Commit changes」 保存。这份配置使用 Nuxt 官方的 `github_pages` preset，自动处理静态生成和产物路径：',
+            ],
+        },
+        {
+            type: 'code' as const,
+            lang: 'yaml',
+            text: `name: Deploy Nuxt App to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+      - run: npm install
+      # 关键：指定 preset 与 baseURL 环境变量
+      - run: npx nuxt build --preset github_pages
+        env:
+          NUXT_APP_BASE_URL: /\${{ github.event.repository.name }}/
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./.output/public
+
+  deploy:
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: \${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4`,
+        },
+        {
+            type: 'note' as const,
+            text: '小提醒：GitHub Pages 只支持静态内容，不能跑 PHP / Python / Node 后端。`.github.io` 二级域名走的是 GitHub 自家 CDN，国内访问体验一般；绑 Cloudflare NS 时建议给 Pages 站单独开一条 Cloudflare Pages 站做 CDN 加速。',
+        },
 
         { type: 'h2' as const, text: '三、Vercel：开发体验强，框架项目友好' },
         {
@@ -106,6 +263,197 @@ export const freeStaticHostingGuide = {
         {
             type: 'p' as const,
             parts: ['适合：React / Next.js / Vue / Nuxt 项目、需要 SSR 或预览工作流、以及愿意花几分钟把区域配好、面向国内读者的静态站。'],
+        },
+        { type: 'h3' as const, text: '快速部署步骤' },
+        {
+            type: 'p' as const,
+            parts: ['打开 Vercel 官网 ', { text: 'https://vercel.com/', href: 'https://vercel.com/' }, '，点击右上角 「Log In」。'],
+        },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/vercel-dashboard-add-new.png',
+            alt: 'Vercel 官网首页：右上角点击 Log In 按钮',
+        },
+        {
+            type: 'p' as const,
+            parts: [
+                '登录页列出 GitHub、Google、邮箱、ChatGPT 等多种入口，建议选 **Continue with GitHub**——后面 Import Project 时能直接列出你的仓库，不用再单独绑定一次。',
+            ],
+        },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/vercel-add-new-project.png',
+            alt: 'Vercel 登录页：选 Continue with GitHub',
+        },
+        {
+            type: 'p' as const,
+            parts: ['登录成功后进入 Dashboard，在顶部点击 「All Projects」 下拉，选择 「+ Create Project」。'],
+        },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/vercel-dashboard-home.png',
+            alt: 'Vercel Dashboard：顶部 All Projects 下拉里选 + Create Project',
+        },
+        {
+            type: 'p' as const,
+            parts: ['页面会自动列出你授权过的仓库，直接点右侧 **Import** 即可。'],
+        },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/vercel-import-project.png',
+            alt: 'Vercel Import Git Repository 页：列出已授权的仓库，右侧有 Search 搜索框',
+        },
+
+        {
+            type: 'p' as const,
+            parts: ['如果列表里没有目标仓库，可以用顶部的 **Search** 搜索框按名称查找。搜不到说明 Vercel 对该仓库没有访问权限。'],
+        },
+        {
+            type: 'p' as const,
+            parts: ['点击红框里的 **Configure GitHub App**，会跳转到 GitHub App 的 **Repository access** 设置页。'],
+        },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/vercel-import-project-search.png',
+            alt: 'Vercel：搜不到时点击 Configure GitHub App 重新授权',
+        },
+        {
+            type: 'p' as const,
+            parts: ['在 Repository access 里找到目标仓库（红框处）勾选上，然后点底部 **Save** 保存，回到 Vercel 就能搜到并 Import 了。'],
+        },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/vercel-project-settings.png',
+            alt: 'GitHub App Repository access：勾选要授权的仓库后点 Save',
+        },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/vercel-project-settings-2.png',
+            alt: '回到 Vercel：Search 已经能搜到 demo-xyz，点右侧 Import',
+        },
+
+        {
+            type: 'p' as const,
+            parts: [
+                'Vercel 会自动识别框架（Nuxt / Next.js / Vite / Hugo 等）并填入 Build Command 与 Output Directory；核对一下，不对就手动改。Node.js 版本若要指定（如 20），在 「Package Settings」 里直接选即可。',
+            ],
+        },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/vercel-build-settings.png',
+            alt: 'Vercel New Project 页：Application Preset 自动识别为 Nuxt，Build and Output Settings 可展开核对',
+        },
+        {
+            type: 'p' as const,
+            parts: [
+                '点 「Deploy」，等构建完成（通常几十秒到几分钟）；成功后得到一个 `项目名.vercel.app` 预览地址，每次 push 会自动触发重新部署，可以点击 **Visit** 访问。',
+            ],
+        },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/vercel-deploy-success.png',
+            alt: 'Vercel Deployed to Production 页：构建成功，点击 Visit 访问 `项目名.vercel.app` 预览地址',
+        },
+        {
+            type: 'p' as const,
+            parts: [
+                '绑自定义域名：在项目 「Settings → Domains」 里填你的域名，在弹窗中按提示操作，不用改任何设置，直接点击 **Add Domain** 即可。',
+            ],
+        },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/vercel-custom-domain.png',
+            alt: 'Vercel Domains 页：左侧导航选 Domains，点击右上 Add Existing 填入自定义域名',
+        },
+        {
+            type: 'p' as const,
+            parts: [
+                'Add Existing 之后，Vercel 立即进入 DNS 验证状态——页面会列出需要到你的 DNS 服务商那里补的记录。上图是 Cloudflare 的场景，根域需要加一条 A 记录（`@` 指向 `216.198.79.1`）；绑 `www` 子域时给的是 CNAME（`www` 指向 `cname.vercel-dns.com`）。填完记录后等 DNS 生效（通常几分钟到几小时），Vercel 自动签发 HTTPS 证书。',
+            ],
+        },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/vercel-custom-domain-verify.png',
+            alt: 'Vercel 域名配置验证页：列出需要到 DNS 平台添加的 A 记录或 CNAME 记录，状态显示 Invalid Configuration 等待 DNS 生效',
+        },
+        {
+            type: 'p' as const,
+            parts: [
+                '去 DNS 服务商（这里是 Cloudflare）实际补记录：找到你的域名 → 「DNS → 记录」，点 **添加记录**。根域加 A 记录：名称 `@`，内容填 Vercel 给的 IP（上图场景是 `216.198.79.1`），代理状态选「仅 DNS」（灰云朵），保存即可。绑 `www` 子域时选 CNAME，内容填 `cname.vercel-dns.com`，其他保持一致。',
+            ],
+        },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/vercel-custom-domain-success.png',
+            alt: 'Cloudflare DNS 记录页：根域 A 记录 `@` 指向 Vercel 给的 IP，代理状态为仅 DNS（灰云），保存后等待 Vercel 自动验签',
+        },
+        {
+            type: 'p' as const,
+            parts: [
+                'DNS 生效后，Vercel 的 Invalid Configuration 会自动变成 Valid Configuration，HTTPS 证书通常几分钟内签发完成。域名完全走通后，建议到 Cloudflare 加两条重定向规则做「加固」：DNS 左侧菜单 → **重定向规则** → 创建新的单重定向。',
+            ],
+        },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/vercel-custom-domain-verified.png',
+            alt: 'Cloudflare 重定向规则页：模板一键创建 HTTP→HTTPS 和 WWW→根域的单重定向，加固访问安全与域名统一',
+        },
+        {
+            type: 'p' as const,
+            parts: [
+                '模板里有两条特别常用：**从 HTTP 重定向到 HTTPS**（强制全站走加密连接，搜索排名也更高）和 **从 WWW 重定向到根**（统一入口，避免重复内容）。两个都从模板创建，规则名称随便写能看懂就行，保存即生效。',
+            ],
+        },
+
+        {
+            type: 'p' as const,
+            parts: [
+                '回到 Vercel 项目的 「Settings → Domains」，看到自定义域名旁边出现蓝色打勾 + Production 标签，就代表整条链路都通了——DNS 记录被正确解析、HTTPS 证书签发完成、重定向规则也已生效。🎉',
+            ],
+        },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/vercel-custom-domain-final.png',
+            alt: 'Vercel Domains 最终页：自定义域名与 `.vercel.app` 预览域并排带蓝色打勾 + Production 标签，表示验证通过、HTTPS 已签发',
+        },
+        {
+            type: 'p' as const,
+            parts: [
+                '区域调整：在项目 「Settings → Functions」 里选部署区域。面向国内读者建议调到新加坡（ap-southeast-1）或香港，晚高峰延迟明显好于默认美东。',
+            ],
+        },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/vercel-regions.png',
+            alt: 'Vercel Project Settings → Functions 页：Asia Pacific 分组下勾选 Hong Kong (East) 或 Singapore (Southeast)，面向国内访问时延迟更友好',
+        },
+        {
+            type: 'p' as const,
+            parts: [
+                '勾选区域之后点右下 **Save**，Vercel 会弹出蓝色提示 "Updated Function Regions successfully — A new deployment is needed for changes to take effect"。**点 Redeploy** 触发一次重新构建，区域切换才真正生效——否则旧部署还是跑在美东。',
+            ],
+        },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/vercel-regions-saved.png',
+            alt: 'Vercel Functions 页勾选 Hong Kong (East) 后 Save 成功，底部提示需 Redeploy 才生效，右下有 Redeploy 按钮',
+        },
+        {
+            type: 'p' as const,
+            parts: [
+                '部署跑完后，**用浏览器 DevTools → Network → 刷新页面 → 点开第一个请求的 Response Headers**，找到 `X-Vercel-Id` 这一行。格式是 `边缘 POP::Functions 区域::实例 ID`。',
+            ],
+        },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/vercel-verify-region.png',
+            alt: '浏览器 DevTools 响应头：X-Vercel-Id 值为 sin1::hkg1::dq b7k-...，说明边缘层命中新加坡，Functions 层命中香港',
+        },
+        {
+            type: 'p' as const,
+            parts: [
+                '只要看到 `hkg1`（或你选的 `sin1` / `hnd1` 等区域代码），**就说明区域调整生效了**——它代表 Vercel 后端的 Functions/动态计算层跑在你指定的区域。那为什么前半段还会出现 `sin1` 之类的代码？那是 Vercel **边缘 CDN POP**：Vercel 的静态资源和请求入口会自动选离访客最近的边缘节点（边缘层不服从 Functions 区域设置），所以两层代码同时出现完全正常，不用管前半段。',
+            ],
         },
 
         { type: 'h2' as const, text: '四、Cloudflare Pages：生态一体，带宽宽松' },

@@ -11,6 +11,7 @@ import { spaceshipXyzDomainGuide } from '~/data/tutorials/spaceship-xyz-domain-g
 import { sslExpiryCheckGuide } from '~/data/tutorials/ssl-expiry-check-guide'
 import { vercelChinaSpeedGuide } from '~/data/tutorials/vercel-china-speed-guide'
 import { startingANewCareer } from '~/data/blog/starting-a-new-career'
+import { firstWeekAtTaikang } from '~/data/blog/first-week-at-taikang'
 
 
 export type TextPart = string | { text: string; href: string }
@@ -848,6 +849,7 @@ export const guides: Guide[] = [
   fingerprintBrowserGuide,
   obsidianSecondBrainGuide,
   startingANewCareer,
+  firstWeekAtTaikang,
 ]
 
 export function findGuide(slug: string, kind?: GuideKind): Guide | undefined {
