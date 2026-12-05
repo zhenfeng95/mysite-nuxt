@@ -673,49 +673,59 @@ jobs:
             ],
         },
 
-        { type: 'h2' as const, text: '八、部署示例' },
+        { type: 'h2' as const, text: '八、晚高峰实测：国内访问速度对比' },
         {
             type: 'p' as const,
             parts: [
-                '流程大同小异：连 Git 仓库 → 选分支 → 配构建 → 部署。下面分别写 Vercel 与 Cloudflare Pages；GitHub Pages 在仓库 Settings → Pages 里选分支即可，步骤更短。',
+                '前面说了不少「感觉」和「参数」，这里上一组实打实的数据。我把同一个静态站（Nuxt 生成的纯 HTML）分别部署到 Vercel（HK 区域）、GitHub Pages、Cloudflare Pages，然后在**晚上 9 点左右**——国内晚高峰最拥堵的时段——用 ITDOG 做全国 330 个监测点的测试。下面三张图是原始结果。',
             ],
         },
-        { type: 'h3' as const, text: '1. Vercel' },
+
+        { type: 'h3' as const, text: '1. Vercel（选 HK 区域）：全国平均 91ms' },
         {
-            type: 'ol' as const,
-            items: [
-                '把代码推到 GitHub / GitLab / Bitbucket',
-                ['打开 ', { text: 'Vercel', href: 'https://vercel.com' }, '，用同一账号登录后 Import 该仓库'],
-                'Framework Preset：Next.js、Nuxt、Vite 等常见框架一般能自动识别；纯静态站可选手动填写构建命令与输出目录（如 npm run build → dist）',
-                '面向国内读者时，在项目 Settings 里把 Functions / 部署区域选到新加坡（如 sin1）或香港一带（Hobby 通常只能选一个区域，以控制台当时选项为准）',
-                '确认后 Deploy；成功后会得到 *.vercel.app 预览域名，再在 Domains 绑定自己的域名',
+            type: 'img' as const,
+            src: '/images/tutorials/speed-vercel-night.png',
+            alt: 'ITDOG 晚高峰测速 · Vercel (vercel-china.vercel.app)：全国 330 点平均 91ms，地图全绿，华南 78ms 最快、西北 105ms 最慢，三大运营商都在 80-125ms',
+        },
+
+        { type: 'h3' as const, text: '2. GitHub Pages：全国平均 143ms' },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/speed-github-pages-night.png',
+            alt: 'ITDOG 晚高峰测速 · GitHub Pages (thezhenfeng.github.io)：全国 330 点平均 143ms，联通 207ms 拖后腿，移动 109ms 相对好',
+        },
+
+        { type: 'h3' as const, text: '3. Cloudflare Pages：全国平均 243ms' },
+        {
+            type: 'img' as const,
+            src: '/images/tutorials/speed-cloudflare-pages-night.png',
+            alt: 'ITDOG 晚高峰测速 · Cloudflare Pages (vercel-china.pages.dev)：全国 330 点平均 243ms，中西部大量橙色（200ms+），联通爆 412ms，有节点 1000ms+',
+        },
+
+        { type: 'h3' as const, text: '对比总结' },
+        {
+            type: 'p' as const,
+            parts: [
+                '**Vercel 明显最好**——全国平均 91ms，是 Cloudflare 的 1/2.7、GitHub Pages 的 1/1.6。地图全绿没有任何橙色区域，三大运营商差距也很小（联通 80ms、移动 81ms、电信 125ms），华南甚至到 78ms。关键原因就是前面讲的**把 Functions 区域切到了 Hong Kong**：请求从大陆直飞香港，绕开了美东大循环。',
             ],
         },
         {
             type: 'p' as const,
             parts: [
-                '绑定自定义域名时，DNS 按 Vercel 给出的 A / CNAME 配置即可。若域名 DNS 托管在 Cloudflare，自定义域名建议用「仅 DNS / 灰云」，不要开橙云代理——否则流量仍可能先进 Cloudflare 的远节点，把前面选好的邻近区域抵消掉。',
+                '**GitHub Pages 居中**——143ms 不算差，大部分地区还是绿色。但 **联通 207ms** 明显拖后腿，华东 172ms 也偏高。GitHub 没有中国节点，流量全部经美国西海岸或欧洲中转，走得好的时候还行，走不好就抖。',
             ],
         },
         {
             type: 'p' as const,
-            parts: ['之后每次 push 生产分支会自动部署；开 PR 时常会生成独立预览地址，方便给人看效果。'],
-        },
-        { type: 'h3' as const, text: '2. Cloudflare Pages' },
-        {
-            type: 'ol' as const,
-            items: [
-                '注册 Cloudflare 账号，进入 Workers & Pages（界面文案可能调整）',
-                '创建 Pages 项目，关联 GitHub 或 GitLab 仓库',
-                '选择部署分支（常见为 main）',
-                '填写构建命令（如 Hugo 用 hugo，Hexo 用 hexo generate；纯静态 HTML 可留空）',
-                '填写输出目录（常见 public 或 dist）',
-                '保存并等待构建；默认域名多为 项目名.pages.dev，再在后台绑定自己的域名并开启 HTTPS',
+            parts: [
+                '**Cloudflare Pages 最出乎意料**——网上常见「国内最快」的说法，但这次晚高峰实测 **243ms**，是 Vercel 的 2.7 倍。地图中西部（西南、华中、华北）大片橙色 200ms+，联通直接爆到平均 412ms、有节点破 1000ms。原因是 Cloudflare Pages 的静态 CDN 虽然全球节点多，但大陆没有 Cloudflare 自有 POP，晚高峰时请求很可能被路由到美西、日本或东南亚，绕路严重。',
             ],
         },
         {
             type: 'p' as const,
-            parts: ['之后每次 push 对应分支，一般会自动重新构建。'],
+            parts: [
+                '**三条结论**：一、**区域选择 > 品牌**——把 Vercel 切到 HK 之后直接甩开另外两家，说明「不是哪家平台快，而是哪家的节点离你读者近」。二、**联通是共同短板**——三家平台的联通都明显劣于移动和电信（Cloudflare 甚至差到 412ms），这是联通国际出口的普遍问题。三、**晚高峰才是真考验**——白天测可能 Cloudflare 还行，但晚上 9 点这个窗口差距一下拉出来了。',
+            ],
         },
 
         { type: 'h2' as const, text: '九、写在最后' },

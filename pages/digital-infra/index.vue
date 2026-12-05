@@ -9,6 +9,7 @@ const description =
   '按域名、邮箱、建站分类整理服务入口与图文教程，并写清网站部署：上线、GitHub 自动更新与免费证书。'
 const path = '/digital-infra'
 const stepGuides = guides.filter(guide => guide.kind === 'steps')
+const accountGuide = guides.find(guide => guide.slug === 'google-account-regions')
 
 const listItems = [
   ...infraEntries
@@ -23,6 +24,7 @@ const listItems = [
     path: guidePath(guide),
     description: guide.description,
   })),
+  ...(accountGuide ? [{ name: accountGuide.title, path: guidePath(accountGuide), description: accountGuide.description }] : []),
 ]
 
 usePageSeo({
@@ -107,6 +109,20 @@ useHead({
               官方网站
             </a>
           </div>
+        </li>
+      </ul>
+    </section>
+
+    <section v-if="accountGuide" class="mt-10">
+      <h2 class="text-xl font-semibold tracking-tight">账号与服务</h2>
+      <p class="mt-1 text-sm leading-6 text-stone-500">了解常用账号与服务的设置和使用规则。</p>
+      <ul class="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <li class="h-full">
+          <NuxtLink :to="guidePath(accountGuide)" class="block h-full rounded-2xl border border-stone-300/80 bg-white/60 px-5 py-4 transition hover:border-moss/50">
+            <p class="text-xs text-stone-500">更新于 {{ accountGuide.updatedAt }}</p>
+            <p class="mt-1 font-semibold">{{ accountGuide.title }}</p>
+            <p class="mt-1 text-sm leading-6 text-stone-600">{{ accountGuide.description }}</p>
+          </NuxtLink>
         </li>
       </ul>
     </section>
